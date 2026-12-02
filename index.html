@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Wrapped 2026 — Silent Writing Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<!--
+=====================================================================
+  TEACHER NOTES — HOW TO CUSTOMISE BEFORE CLASS
+  1. MODEL EXAMPLE: search for  id="modelText"  (in the modal near the
+     bottom of the <body>). Replace the text with your own real #1 song.
+     You can ALSO click directly on the text in the modal during class
+     and type — it is contenteditable (edits last until you reload).
+  2. DEFAULT TIMER: change DEFAULT_MINUTES in the <script> block.
+  3. NO AUDIO anywhere. Time's up = visual pulse only.
+  4. Shortcuts: Space = play/pause, Esc = close modal.
+=====================================================================
+-->
+
+<style>
+  /* ---------- Design tokens ---------- */
+  :root {
+    --bg: #121212;          /* charcoal: low glare on a whiteboard */
+    --panel: #1c1c1e;
+    --panel-2: #262628;
+    --text: #f5f5f5;
+    --muted: #a8a8ad;
+    --green: #1DB954;
+    --purple: #9B5DE5;
+    --coral: #F15BB5;
+    --yellow: #FEE440;
+    --ink: #121212;
+    --head: 'Syne', 'Montserrat', system-ui, sans-serif;
+    --body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --gap: 1.6vh;
+    --radius: 2.2vh;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; background: var(--bg); }
+  body {
+    font-family: var(--body); color: var(--text);
+    font-size: 2vh; line-height: 1.3;
+    display: grid; grid-template-rows: 8.5vh minmax(0, 1fr) 15vh;
+    gap: var(--gap); padding: var(--gap) 1.6vw;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  button:focus-visible { outline: 0.4vh solid var(--yellow); outline-offset: 0.3vh; }
+
+  /* ---------- 1. Header ---------- */
+  header { display: flex; align-items: center; gap: 1.5vw; min-height: 0; }
+  .brand { flex: 1; min-width: 0; }
+  .brand h1 { font-family: var(--head); font-weight: 800; font-size: 4.4vh; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+  .tag {
+    display: inline-block; margin-top: 0.7vh; padding: 0.35vh 1.1vh; border-radius: 99px;
+    background: var(--yellow); color: var(--ink); font-weight: 800; font-size: 1.7vh;
+  }
+  .badge {
+    display: flex; align-items: center; gap: 0.8vw; padding: 1.3vh 1.8vw; border-radius: 99px;
+    background: linear-gradient(90deg, var(--purple), var(--coral));
+    font-weight: 800; font-size: 2.2vh; white-space: nowrap;
+    box-shadow: 0 0 0 0.35vh rgba(255,255,255,.12) inset;
+  }
+  .badge small { font-weight: 500; font-size: 1.9vh; opacity: .95; }
+  .btn-model {
+    padding: 1.4vh 1.6vw; border-radius: 99px; border: 0.3vh solid var(--text);
+    font-weight: 800; font-size: 2vh; white-space: nowrap; transition: background .15s, color .15s;
+  }
+  .btn-model:hover { background: var(--text); color: var(--ink); }
+
+  /* ---------- 2. Main grid ---------- */
+  main { display: grid; grid-template-columns: 3fr 2fr; gap: var(--gap); min-height: 0; }
+  .card { background: var(--panel); border-radius: var(--radius); padding: 2vh 1.6vw; min-height: 0; }
+
+  /* Left: Wrapped-style slide */
+  .slide { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1.6vh; padding: 2vh 1.6vw 1.6vh; }
+  .slide h2 { font-family: var(--head); font-size: 3.6vh; line-height: 1; letter-spacing: -0.01em; }
+  .task {
+    margin-top: 1vh; font-size: 2.3vh; font-weight: 700; line-height: 1.3;
+    background: var(--green); color: var(--ink); padding: 1.5vh 1.2vw; border-radius: 1.6vh;
+  }
+  .prompts { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.3vh; min-height: 0; }
+  .prompt { border-radius: 1.8vh; padding: 1.5vh 1.2vw; display: flex; flex-direction: column; gap: 0.6vh; color: var(--ink); min-height: 0; overflow: hidden; }
+  .prompt .n { font-family: var(--head); font-weight: 800; font-size: 5.4vh; line-height: .85; opacity: .9; }
+  .prompt h3 { font-family: var(--head); font-size: 2.8vh; line-height: 1; }
+  .prompt p { font-size: 2.1vh; font-weight: 600; line-height: 1.25; }
+  .p1 { background: var(--yellow); } .p2 { background: var(--coral); }
+  .p3 { background: var(--purple); color: #fff; } .p4 { background: var(--green); }
+  .prompt-top { display: flex; align-items: baseline; gap: 0.8vw; }
+  .foot {
+    background: var(--panel-2); border-radius: 99px; padding: 1.1vh 1.2vw;
+    font-size: 1.9vh; font-weight: 700; color: var(--text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .foot b { color: var(--yellow); }
+
+  /* Right: useful language */
+  .right { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--gap); min-height: 0; }
+  .right h2 { font-family: var(--head); font-size: 2.9vh; line-height: 1.05; margin-bottom: 1.2vh; }
+  .right-title { font-family: var(--head); font-size: 3vh; line-height: 1; padding-left: 0.4vw; }
+  .right-wrap { display: grid; grid-template-rows: auto auto minmax(0,1fr); gap: 1.2vh; min-height: 0; }
+  .pills { display: flex; flex-wrap: wrap; gap: 0.9vh; }
+  .pill { padding: 0.7vh 1.1vw; border-radius: 99px; font-weight: 800; font-size: 2.2vh; color: var(--ink); }
+  .pill:nth-child(4n+1) { background: var(--green); }
+  .pill:nth-child(4n+2) { background: var(--yellow); }
+  .pill:nth-child(4n+3) { background: var(--coral); }
+  .pill:nth-child(4n)   { background: var(--purple); color: #fff; }
+  .starters { list-style: none; display: grid; gap: 1vh; height: 100%; align-content: space-between; }
+  .starters li {
+    background: var(--panel-2); border-left: 0.9vh solid var(--green); border-radius: 1.2vh;
+    padding: 1.1vh 1vw; font-weight: 700; font-size: 2.2vh;
+  }
+  .starters li:nth-child(2) { border-color: var(--yellow); } .starters li:nth-child(3) { border-color: var(--coral); }
+  .starters li:nth-child(4) { border-color: var(--purple); } .starters li:nth-child(5) { border-color: var(--green); }
+  .card.starter-card { display: flex; flex-direction: column; min-height: 0; }
+  .card.starter-card ul { flex: 1; }
+
+  /* ---------- 3. Player bar ---------- */
+  .player {
+    display: grid; grid-template-columns: 22% 1fr 24%; align-items: center; gap: 1.5vw;
+    background: #181818; border-radius: var(--radius); padding: 1.4vh 1.6vw;
+    border: 0.3vh solid transparent; min-height: 0;
+  }
+  .now { display: flex; align-items: center; gap: 1vw; min-width: 0; }
+  .art {
+    flex: none; width: 9vh; height: 9vh; border-radius: 1.2vh;
+    background: conic-gradient(from 200deg, var(--purple), var(--coral), var(--yellow), var(--green), var(--purple));
+    display: grid; place-items: center; font-size: 4.2vh;
+  }
+  .running .art { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform: scale(1.07); box-shadow: 0 0 3vh rgba(155,93,229,.7); } }
+  .now b { display: block; font-size: 2.3vh; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .now span { color: var(--muted); font-size: 1.9vh; }
+  .center { display: grid; gap: 1.2vh; min-width: 0; }
+  .controls { display: flex; align-items: center; justify-content: center; gap: 0.9vw; }
+  .play {
+    width: 6.2vh; height: 6.2vh; border-radius: 50%; background: #fff; color: var(--ink);
+    font-size: 2.8vh; display: grid; place-items: center; transition: transform .1s;
+  }
+  .play:hover { transform: scale(1.06); }
+  .reset { font-size: 2.6vh; width: 5vh; height: 5vh; border-radius: 50%; color: var(--muted); }
+  .reset:hover { color: #fff; }
+  .chip { padding: 0.8vh 1vw; border-radius: 99px; background: var(--panel-2); font-weight: 800; font-size: 2vh; }
+  .chip:hover { background: #3a3a3d; }
+  .chip.active { background: var(--green); color: var(--ink); }
+  .scrub { display: grid; grid-template-columns: 7vw 1fr 7vw; align-items: center; gap: 1vw; font-weight: 800; font-size: 2.3vh; font-variant-numeric: tabular-nums; }
+  .scrub span:first-child { text-align: right; color: var(--muted); }
+  .scrub span:last-child { color: #fff; }
+  .track { height: 1.3vh; border-radius: 99px; background: #4a4a4d; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: #fff; border-radius: 99px; transition: width .25s linear; }
+  .running .fill { background: var(--green); }
+  .status { text-align: right; font-weight: 800; font-size: 2.3vh; line-height: 1.2; }
+  .status small { display: block; font-weight: 500; font-size: 1.8vh; color: var(--muted); margin-top: .4vh; }
+
+  /* Time's up: soft green pulse, no sound */
+  .done { animation: glow 2s ease-in-out infinite; }
+  .done .status { color: var(--green); font-size: 2.7vh; }
+  .done .fill { background: var(--green); width: 100% !important; }
+  @keyframes glow {
+    0%, 100% { background: #181818; border-color: transparent; box-shadow: none; }
+    50% { background: #0f3d20; border-color: var(--green); box-shadow: 0 0 5vh rgba(29,185,84,.55); }
+  }
+
+  /* ---------- 4. Modal ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.82); display: none;
+    align-items: center; justify-content: center; z-index: 10;
+  }
+  .overlay.open { display: flex; }
+  .lyrics {
+    width: 72vw; max-height: 92vh; border-radius: 3vh; padding: 3.4vh 2.8vw;
+    background: linear-gradient(160deg, var(--purple) 0%, #5b2a9e 55%, #2a1450 100%);
+    box-shadow: 0 3vh 8vh rgba(0,0,0,.6); display: grid; gap: 2vh; position: relative;
+  }
+  .lyrics .meta { display: flex; align-items: center; gap: 1.2vw; }
+  .lyrics .art { width: 8vh; height: 8vh; font-size: 3.6vh; }
+  .lyrics h3 { font-family: var(--head); font-size: 3.4vh; line-height: 1.05; }
+  .lyrics .meta span { font-size: 2vh; opacity: .85; }
+  #modelText {
+    font-weight: 700; font-size: 2.35vh; line-height: 1.4; outline: none; padding: 1vh 0.6vw; border-radius: 1.2vh;
+    max-height: 58vh; overflow-y: auto;
+  }
+  #modelText p + p { margin-top: 1.4vh; }
+  #modelText:focus { background: rgba(255,255,255,.1); }
+  .lyrics .row { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 2vh; }
+  .count { background: var(--yellow); color: var(--ink); padding: 0.6vh 1.2vh; border-radius: 99px; font-weight: 800; }
+  .close { background: #fff; color: var(--ink); padding: 1.2vh 1.6vw; border-radius: 99px; font-weight: 800; }
+
+  @media (prefers-reduced-motion: reduce) { .running .art, .done { animation: none; } .done { border-color: var(--green); background: #0f3d20; } }
+</style>
+</head>
+<body>
+
+<!-- ===== 1. HEADER ===== -->
+<header>
+  <div class="brand">
+    <h1>CLASS WRAPPED 2026</h1>
+    <span class="tag">Build Our Class Playlist</span>
+  </div>
+  <div class="badge">🎧 <div>SILENT MODE <small>— Listening test in progress</small></div></div>
+  <button class="btn-model" id="openModal">Show Model Example</button>
+</header>
+
+<!-- ===== 2. MAIN ===== -->
+<main>
+  <!-- Left: writing template -->
+  <section class="card slide">
+    <div>
+      <h2>Your 2026 Anthem — Writing Template</h2>
+      <p class="task">Write 80–120 words on Google Classroom to nominate ONE song for our Class 2026 Playlist.</p>
+    </div>
+    <div class="prompts">
+      <div class="prompt p1">
+        <div class="prompt-top"><span class="n">1</span><h3>THE TRACK</h3></div>
+        <p>Song title + Artist + Genre.</p>
+      </div>
+      <div class="prompt p2">
+        <div class="prompt-top"><span class="n">2</span><h3>THE VIBE</h3></div>
+        <p>What does it sound like, and when do you usually listen to it?</p>
+      </div>
+      <div class="prompt p3">
+        <div class="prompt-top"><span class="n">3</span><h3>ON REPEAT</h3></div>
+        <p>Why was it your #1 this year? Lyrics, beat, a specific memory, or mood?</p>
+      </div>
+      <div class="prompt p4">
+        <div class="prompt-top"><span class="n">4</span><h3>THE PITCH</h3></div>
+        <p>Why does it deserve a spot on the Class 2026 Playlist?</p>
+      </div>
+    </div>
+    <div class="foot">Upload to Google Classroom → Format: <b>[Song - Artist]</b> + Your Paragraph</div>
+  </section>
+
+  <!-- Right: useful language -->
+  <section class="right">
+    <div class="card" style="padding-bottom:2vh">
+      <h2>Useful Language — No Hands Needed!</h2>
+      <div class="pills" aria-label="Describe the Track">
+        <span class="pill">catchy</span><span class="pill">upbeat</span><span class="pill">laid-back</span>
+        <span class="pill">nostalgic</span><span class="pill">melancholic</span><span class="pill">hypnotic</span>
+        <span class="pill">hits hard</span><span class="pill">acoustic</span><span class="pill">anthemic</span>
+        <span class="pill">underrated</span>
+      </div>
+    </div>
+    <div class="card starter-card">
+      <h2>Sentence Starters</h2>
+      <ul class="starters">
+        <li>I had this track on repeat because…</li>
+        <li>It instantly puts me in the mood to…</li>
+        <li>Even if you aren't usually into [genre], you'll love…</li>
+        <li>What really hooked me was the…</li>
+        <li>It reminds me of the moment when…</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<!-- ===== 3. PLAYER BAR / SILENT TIMER ===== -->
+<footer class="player" id="player">
+  <div class="now">
+    <div class="art" aria-hidden="true">🎵</div>
+    <div style="min-width:0"><b>Silent Writing Session</b><span>Class 2026 Playlist</span></div>
+  </div>
+  <div class="center">
+    <div class="controls">
+      <button class="reset" id="reset" title="Reset" aria-label="Reset timer">↺</button>
+      <button class="play" id="play" title="Play / Pause" aria-label="Play or pause">▶</button>
+      <button class="chip" data-min="10">10m</button>
+      <button class="chip" data-min="15">15m</button>
+      <button class="chip" data-min="20">20m</button>
+      <button class="chip" id="minus">−1m</button>
+      <button class="chip" id="plus">+1m</button>
+    </div>
+    <div class="scrub">
+      <span id="elapsed">00:00</span>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <span id="remaining">15:00</span>
+    </div>
+  </div>
+  <div class="status" id="status">Ready — press play to start<small>Remaining time shown on the right</small></div>
+</footer>
+
+<!-- ===== 4. MODEL EXAMPLE MODAL ===== -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Model example">
+  <div class="lyrics">
+    <div class="meta">
+      <div class="art" aria-hidden="true">🎤</div>
+      <div><h3>Model Entry — B2 Example</h3><span>Click the text below to edit it with your own #1 song</span></div>
+    </div>
+
+    <!-- ✏️ TEACHER: REPLACE THE MODEL EXAMPLE TEXT BELOW (≈100 words), or just click it and type. -->
+    <div id="modelText" contenteditable="true" spellcheck="false">
+      <p>Before choosing my song, I was considering options such as Silverstein's Don't Get Me Too Low, Spiritbox's Jaded, or Maphra's cover of Doomed. You don't know this, but I love metal because of its intense energy and emotional lyrics, so... narrowing it down wasn't easy!</p>
+      <p>In the end, I went with hard rock: <strong>Kill Me Fast by Three Days Grace.</strong> It's like a storm you can't outrun: melancholic, anthemic, and impossibly catchy. The whole track hits hard. I usually listen to it whilst driving when I need to unwind and reset after a busy day at school. This melody feels hypnotic, but also nostalgic. It talks about the emotional pain of a slow breakup and wanting a clean break. Even if you don't like metal, I reckon you'll connect with its modesty and power. This underrated track deserves a place on our playlist because it brings huge energy and stays with you in the darkest times.</p>
+    </div>
+
+    <div class="row"><span class="count" id="wc">0 words</span><button class="close" id="closeModal">Close</button></div>
+  </div>
+</div>
+
+<script>
+/* ===== SETTINGS ===== */
+const DEFAULT_MINUTES = 15;   // starting timer length
+
+/* ===== TIMER (no audio anywhere) ===== */
+const $ = id => document.getElementById(id);
+const player = $('player');
+let total = DEFAULT_MINUTES * 60, remaining = total, running = false, endAt = 0, timer = null;
+
+const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+function render() {
+  $('elapsed').textContent = mmss(total - remaining);
+  $('remaining').textContent = '-' + mmss(remaining);
+  $('fill').style.width = (total ? (total - remaining) / total * 100 : 0) + '%';
+  $('play').textContent = running ? '❚❚' : '▶';
+  player.classList.toggle('running', running);
+  const finished = remaining === 0;
+  player.classList.toggle('done', finished);
+  $('status').innerHTML = finished
+    ? "Time's up — Submit to Google Classroom!"
+    : running ? 'Writing… keep it silent<small>Song, vibe, on repeat, pitch</small>'
+              : 'Ready — press play to start<small>Choose a time with the pills</small>';
+  document.querySelectorAll('[data-min]').forEach(b => b.classList.toggle('active', +b.dataset.min * 60 === total));
+}
+
+function stop() { running = false; clearInterval(timer); }
+
+function tick() {
+  remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+  if (remaining === 0) stop();
+  render();
+}
+
+function toggle() {
+  if (running) { stop(); }
+  else {
+    if (remaining === 0) remaining = total;      // restart after time's up
+    running = true;
+    endAt = Date.now() + remaining * 1000;
+    timer = setInterval(tick, 200);
+  }
+  render();
+}
+
+function setTotal(sec) { stop(); total = sec; remaining = sec; render(); }
+
+function adjust(delta) {
+  total = Math.max(60, total + delta);
+  remaining = Math.min(total, Math.max(0, remaining + delta));
+  if (remaining === 0 && delta > 0) remaining = Math.min(total, 60);
+  if (running) endAt = Date.now() + remaining * 1000;
+  render();
+}
+
+$('play').onclick = toggle;
+$('reset').onclick = () => setTotal(total);
+$('plus').onclick = () => adjust(60);
+$('minus').onclick = () => adjust(-60);
+document.querySelectorAll('[data-min]').forEach(b => b.onclick = () => setTotal(+b.dataset.min * 60));
+
+/* ===== MODAL ===== */
+const overlay = $('overlay');
+const countWords = () => {
+  const n = $('modelText').innerText.trim().split(/\s+/).filter(Boolean).length;
+  $('wc').textContent = n + ' words';
+};
+const openModal = () => { overlay.classList.add('open'); countWords(); };
+const closeModal = () => overlay.classList.remove('open');
+$('openModal').onclick = openModal;
+$('closeModal').onclick = closeModal;
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+$('modelText').addEventListener('input', countWords);
+
+/* ===== KEYBOARD ===== */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.code === 'Space' && !overlay.classList.contains('open')) { e.preventDefault(); toggle(); }
+});
+
+render();
+</script>
+</body>
+</html>
